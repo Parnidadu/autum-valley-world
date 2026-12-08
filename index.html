@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Autumn Valley — Interactive 3D Scenic World</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="canvas-container"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-screen">
+      <div class="loader-card">
+        <div class="loader-leaf"></div>
+        <h1>Autumn Valley</h1>
+        <p id="loading-status">Sculpting mountain terrain &amp; autumn foliage…</p>
+        <div class="progress-track">
+          <div id="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Minimalist HUD -->
+    <div id="hud" class="hidden">
+      <!-- Top-left title & quick mode pills -->
+      <header class="hud-header">
+        <div class="brand">
+          <span id="brand-kicker" class="brand-kicker">SCENIC 3D WORLD</span>
+          <h1 id="brand-title">Autumn Valley</h1>
+        </div>
+        <div class="mode-pills" role="group" aria-label="Camera Mode">
+          <button class="pill active" data-mode="orbit" title="Drag to orbit, scroll to zoom">Orbit</button>
+          <button class="pill" data-mode="walk" title="WASD to walk, mouse to look">Walk</button>
+          <button class="pill" data-mode="cinematic" title="Relaxing scenic glide">Cinematic</button>
+        </div>
+      </header>
+
+      <!-- Live Simulation Telemetry Banner (appears during Reality Breach / Matrix mode) -->
+      <div id="sim-banner" class="sim-banner hidden">
+        <span class="sim-dot"></span>
+        <span id="sim-status-text">SIMULATION CONSTRUCT ACTIVE // MESH: WIREFRAME_CODE // PRESS M TO RESTORE</span>
+      </div>
+
+      <!-- Top-right quick actions -->
+      <div class="hud-actions">
+        <button id="btn-matrix" class="icon-btn matrix-trigger" title="Peel back reality into the Matrix simulation (Hotkey: M)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+          <span>Break Reality</span>
+        </button>
+        <button id="btn-audio" class="icon-btn" title="Toggle Nature Ambience">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <line id="audio-mute-1" x1="23" y1="9" x2="17" y2="15"></line>
+            <line id="audio-mute-2" x1="17" y1="9" x2="23" y2="15"></line>
+            <path id="audio-wave-1" class="hidden" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path id="audio-wave-2" class="hidden" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <span>Sound Off</span>
+        </button>
+        <button id="btn-snapshot" class="icon-btn" title="Save Screenshot">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          <span>Photo</span>
+        </button>
+        <button id="btn-toggle-panel" class="icon-btn" title="Atmosphere Controls">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Atmosphere</span>
+        </button>
+      </div>
+
+      <!-- Collapsible Atmosphere & Simulation Control Panel -->
+      <aside id="control-panel" class="panel collapsed">
+        <div class="panel-section simulation-section">
+          <div class="section-label">Simulation Theory</div>
+          <div class="slider-row">
+            <label for="slider-matrix">Reality Veil</label>
+            <span id="val-matrix">0%</span>
+          </div>
+          <input id="slider-matrix" type="range" min="0" max="100" step="0.5" value="0" />
+          <div class="veil-hints">
+            <span>Reality</span>
+            <span>Split World</span>
+            <span>Matrix</span>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-label">Time of Day</div>
+          <div class="preset-grid">
+            <button class="preset-btn" data-time="dawn">Misty Dawn</button>
+            <button class="preset-btn active" data-time="golden">Golden Hour</button>
+            <button class="preset-btn" data-time="sunset">Crimson Sunset</button>
+            <button class="preset-btn" data-time="twilight">Twilight</button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="slider-row">
+            <label for="slider-sun">Sun Elevation</label>
+            <span id="val-sun">16°</span>
+          </div>
+          <input id="slider-sun" type="range" min="1" max="55" step="0.5" value="16" />
+        </div>
+
+        <div class="panel-section">
+          <div class="slider-row">
+            <label for="slider-wind">Autumn Breeze</label>
+            <span id="val-wind">55%</span>
+          </div>
+          <input id="slider-wind" type="range" min="0" max="100" step="1" value="55" />
+        </div>
+
+        <div class="panel-section">
+          <div class="slider-row">
+            <label for="slider-mist">Valley Mist</label>
+            <span id="val-mist">45%</span>
+          </div>
+          <input id="slider-mist" type="range" min="0" max="100" step="1" value="45" />
+        </div>
+
+        <div class="panel-section">
+          <div class="slider-row">
+            <label for="slider-leaves">Falling Leaves</label>
+            <span id="val-leaves">75%</span>
+          </div>
+          <input id="slider-leaves" type="range" min="0" max="100" step="1" value="75" />
+        </div>
+      </aside>
+
+      <!-- Bottom-center scenic viewpoints -->
+      <nav class="viewpoints-bar" aria-label="Scenic Viewpoints">
+        <button class="vp-btn active" data-vp="overlook">Valley Overlook</button>
+        <button class="vp-btn" data-vp="bridge">Wooden Bridge</button>
+        <button class="vp-btn" data-vp="riverbank">Riverside Stones</button>
+        <button class="vp-btn" data-vp="birch">Birch Grove</button>
+        <button class="vp-btn" data-vp="ridge">High Ridge</button>
+      </nav>
+
+      <!-- Walk hint toast -->
+      <div id="walk-hint" class="walk-hint hidden">
+        Click scene to look around · <strong>WASD</strong> / Arrows to walk · <strong>Shift</strong> to run · <strong>Esc</strong> to release cursor · <strong>H</strong> to hide UI
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
